@@ -14,10 +14,6 @@ const config: Config[] = defineConfig([
       'lib/**/*.mts',
       'types/**/*.mts',
     ],
-    untypedDoubleTestFiles: [
-      'tests/unit/app.test.ts',
-      'tests/unit/*{device,driver}*.test.ts',
-    ],
     webviewFloorFiles,
     wireNamingEntries: [
       // The Glow generation's lock attribute: `@olivierzal/heatzy-api`
