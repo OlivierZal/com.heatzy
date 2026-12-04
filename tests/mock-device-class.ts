@@ -6,7 +6,7 @@ import { vi } from 'vitest'
 //   Required for every method HeatzyDevice overrides with a super call
 //   (setWarning, error, log) — instance vi.fn properties cannot be
 //   reached through super in a subclass.
-export interface MockDeviceClassOptions {
+interface MockDeviceClassOptions {
   readonly overrides?: Readonly<Record<string, unknown>>
   readonly superMocks?: Readonly<
     Record<string, (...args: readonly unknown[]) => unknown>
