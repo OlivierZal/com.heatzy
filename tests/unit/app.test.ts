@@ -255,22 +255,22 @@ describe(HeatzyApp, () => {
 
       expect(mockCreate).toHaveBeenCalledWith(
         expect.objectContaining({
-          abortSignal: expect.any(AbortSignal),
+          abortSignal: expect.any(AbortSignal) as unknown,
           events: expect.objectContaining({
-            onAuthenticationLost: expect.any(Function),
-            onAuthenticationRestored: expect.any(Function),
-            onSyncComplete: expect.any(Function),
-          }),
+            onAuthenticationLost: expect.any(Function) as unknown,
+            onAuthenticationRestored: expect.any(Function) as unknown,
+            onSyncComplete: expect.any(Function) as unknown,
+          }) as unknown,
           locale: 'en',
           logger: expect.objectContaining({
-            error: expect.any(Function),
-            log: expect.any(Function),
-          }),
+            error: expect.any(Function) as unknown,
+            log: expect.any(Function) as unknown,
+          }) as unknown,
           settingManager: expect.objectContaining({
-            get: expect.any(Function),
-            set: expect.any(Function),
-            unset: expect.any(Function),
-          }),
+            get: expect.any(Function) as unknown,
+            set: expect.any(Function) as unknown,
+            unset: expect.any(Function) as unknown,
+          }) as unknown,
           shouldResumeSessionInBackground: true,
           timezone: 'Europe/Paris',
         }),

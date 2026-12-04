@@ -481,7 +481,7 @@ no decorator (the library's are compiled in its dist) — the suite runs
 on vitest's default transform, like the two siblings'. The overlay keeps
 ONLY per-repo verdicts: the lint ignores (`.homeybuild/`, `coverage/`),
 the preset's per-app globs (bundled sources, default-export files,
-jsdoc files, untyped test doubles, the webview floor), the app's
+jsdoc files, the webview floor), the app's
 wire-naming entries (`LOCK_C`, the Glow lock attribute), the coverage
 `include`/`exclude` globs, and tsconfig `outDir`. Do not re-declare
 family policy locally — a rule evaluation or version bump happens in
