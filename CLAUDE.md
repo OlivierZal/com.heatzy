@@ -684,8 +684,9 @@ an empty map, so the omission silently disabled the whole handshake.
   tooling).
 - Zero-warning policy: every enabled rule is at `error`.
 - Metric caps (`complexity`, `max-statements` 10, `max-depth`,
-  `unicorn/try-complexity` 1…) are measured codebase ceilings: exceeding
-  one means extract/refactor, not bump.
+  `unicorn/try-complexity` 1…) hold stated bounds, a norm or the tool's
+  own default, never a ceiling measured on this code: exceeding one
+  means extract/refactor, not bump.
 - Class members sort alphabetically (perfectionist), fields before
   methods, public before private. Increments use prefix `++`/`--`.
 - All-type exports hoist the keyword (`export type { A, B }`); mixed
