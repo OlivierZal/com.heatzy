@@ -19,7 +19,7 @@ describe('device settings contract', () => {
     const numericIds = manifest.drivers
       .flatMap((driver) => getDriverSettings(driver, 'en'))
       .filter(({ type }) => type === 'dropdown')
-      .flatMap(({ values }) => values ?? [])
+      .flatMap(({ values = [] }) => values)
       .map(({ id }) => id)
       .filter((id) => Number.isFinite(Number(id)))
 
