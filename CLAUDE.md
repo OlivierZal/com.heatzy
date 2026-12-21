@@ -235,10 +235,15 @@ coverage.
   `-radio-set` with `all: unset`, which leaves `display: inline` — and
   WebKit renders inline fieldsets atomically, so SIBLING sets tile side
   by side (a single set per section hides the bug for years). Restack
-  them with a higher-specificity block rule. Any markup change that
-  multiplies `homey-form-*` elements needs an on-device cold-open check:
-  the injected sheet's resets make untested combinations render
-  arbitrarily.
+  them with a higher-specificity block rule: the sheet's rules sit at
+  (0,1,1), and a tie falls to injection order. No selector names an id
+  (`css/selector-complexity`, configs 10.2.0), so a rule chains the
+  Homey class its element carries
+  (`button.homey-button-primary-full.danger`) or names the Homey
+  container above it (`.homey-form-fieldset .account-hint`), never one
+  class alone. Any markup change that multiplies `homey-form-*` elements
+  needs an on-device cold-open check: the injected sheet's resets make
+  untested combinations render arbitrarily.
 - Settings webview lifecycle: the bundle is a CLASSIC IIFE (esbuild
   `format: 'iife'` with a `globalName`), loaded via
   `<script defer src="index.js">` — NOT an ES module. A STATIC
