@@ -77,7 +77,7 @@
         <button
           id="reset_credentials"
           type="button"
-          class="homey-button-primary-full"
+          class="homey-button-primary-full danger"
           data-i18n="settings.authenticate.reset"
         >
           Reset
@@ -101,6 +101,7 @@
            read: nothing to set up, nothing to pair. -->
       <div
         id="empty_account"
+        class="account-hint"
         aria-live="polite"
         data-i18n="settings.authenticate.emptyAccount"
         hidden
@@ -111,6 +112,7 @@
            radiators none of which is in Homey yet. -->
       <div
         id="pairing_pending"
+        class="account-hint"
         aria-live="polite"
         data-i18n="settings.devices.none"
         hidden
