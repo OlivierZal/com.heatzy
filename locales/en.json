@@ -15,7 +15,8 @@
       "reset": "Reset",
       "resetConfirm": "This immediately signs you out and clears your saved Heatzy credentials.",
       "staleDevices": "Signed in, but the device list could not be refreshed — please try again later.",
-      "emptyAccount": "This Heatzy account lists no radiator the app can read."
+      "emptyAccount": "This Heatzy account lists no radiator the app can read.",
+      "unanswered": "Heatzy could not be reached, or did not answer as expected. Your credentials were not refused — please try again later."
     },
     "boolean": {
       "false": "No",

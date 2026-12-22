@@ -139,7 +139,12 @@ coverage.
   app-API handler (`api.mts`) answers `{ isDeviceListStale: true }`
   rather than rejecting, the pairing handler
   (`drivers/heatzy/driver.mts`) continues to the device list, and
-  ANYTHING else is a login failure. Neither consults
+  ANYTHING else is a login failure. A failure that is no refusal says so
+  in the user's language, `settings.authenticate.unanswered`, on the page
+  and in the wizard (`false` there reads as wrong credentials); until
+  2026-12-22 both showed the network stack's own line, in English, which
+  now stands in the log alone, on the library's line
+  (`Sign-in did not complete:`). Neither consults
   `isAuthenticated()` — the retired judge-by-the-session heuristic
   (11.0.0's era) had a CONFIRMED false positive: a transport failure
   during the sign-in round-trip over a PRE-EXISTING live session (a

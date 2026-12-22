@@ -241,7 +241,10 @@ export default class HeatzyDriver extends Driver {
         if (error instanceof RegistrySyncError) {
           return true
         }
-        throw error
+        // Homey words `false` as wrong credentials, which nobody said here.
+        throw new Error(this.homey.__('settings.authenticate.unanswered'), {
+          cause: error,
+        })
       }
     })
   }

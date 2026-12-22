@@ -61,6 +61,7 @@ vi.mock(import('homey'), async () => {
     public getDevices = vi.fn<() => readonly unknown[]>().mockReturnValue([])
 
     public homey = {
+      __: vi.fn<(key: string) => string>((key) => key),
       app: {
         api: {
           authenticate: authenticateMock,
@@ -527,15 +528,16 @@ describe(HeatzyDriver, () => {
       ).resolves.toBe(false)
     })
 
-    it('should rethrow non-authentication errors from the login handler', async () => {
-      const error = new Error('network down')
-      authenticateMock.mockRejectedValue(error)
+    // Homey words `false` as wrong credentials: a sign-in nobody judged
+    // throws what the wizard shows instead.
+    it('should say in the wizard that Heatzy does not answer', async () => {
+      authenticateMock.mockRejectedValue(new Error('network down'))
       const { getHandler, session } = captureHandlers()
       await driver.onPair(session)
 
       await expect(
         getHandler('login')({ password: 'pass', username: 'user' }),
-      ).rejects.toBe(error)
+      ).rejects.toThrow('settings.authenticate.unanswered')
     })
 
     // The library enforces a registry sync AFTER the server accepted
@@ -563,15 +565,14 @@ describe(HeatzyDriver, () => {
     // were never accepted. It is a LOGIN FAILURE, and the session is
     // never consulted.
     it('should fail the login on a transport failure over a pre-existing live session', async () => {
-      const error = new Error('transport down')
-      authenticateMock.mockRejectedValue(error)
+      authenticateMock.mockRejectedValue(new Error('transport down'))
       isAuthenticatedMock.mockReturnValue(true)
       const { getHandler, session } = captureHandlers()
       await driver.onPair(session)
 
       await expect(
         getHandler('login')({ password: 'pass', username: 'user' }),
-      ).rejects.toBe(error)
+      ).rejects.toThrow('settings.authenticate.unanswered')
       expect(isAuthenticatedMock).not.toHaveBeenCalled()
     })
 

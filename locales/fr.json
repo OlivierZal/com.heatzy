@@ -15,7 +15,8 @@
       "reset": "Réinitialiser",
       "resetConfirm": "Cela vous déconnecte immédiatement et efface vos identifiants Heatzy enregistrés.",
       "staleDevices": "Connexion réussie, mais la liste des appareils n'a pas pu être actualisée — réessayez plus tard.",
-      "emptyAccount": "Ce compte Heatzy ne recense aucun radiateur que l'application puisse lire."
+      "emptyAccount": "Ce compte Heatzy ne recense aucun radiateur que l'application puisse lire.",
+      "unanswered": "Heatzy n'a pas pu être joint ou n'a pas répondu comme prévu. Vos identifiants n'ont pas été refusés — réessayez plus tard."
     },
     "boolean": {
       "false": "Non",

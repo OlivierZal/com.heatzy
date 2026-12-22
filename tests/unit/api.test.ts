@@ -113,13 +113,14 @@ describe('api', () => {
       })
     })
 
-    it('passes a transport failure message through untranslated', async () => {
-      mockAuthenticate.mockRejectedValueOnce(new Error('transport down'))
+    // Nobody judged the credentials: the user reads so in their language,
+    // and the library's own line keeps the technical reason for a report.
+    it('says that nothing was refused when Heatzy does not answer', async () => {
+      mockAuthenticate.mockRejectedValueOnce(new TypeError('fetch failed'))
 
       await expect(
         api.authenticate({ body: mock<LoginCredentials>(), homey }),
-      ).rejects.toThrow('transport down')
-      expect(mockTranslate).not.toHaveBeenCalled()
+      ).rejects.toThrow('settings.authenticate.unanswered')
     })
   })
 
@@ -166,7 +167,7 @@ describe('api', () => {
 
       await expect(
         api.authenticate({ body: mock<LoginCredentials>(), homey }),
-      ).rejects.toThrow('transport down')
+      ).rejects.toThrow('settings.authenticate.unanswered')
       expect(mockIsAuthenticated).not.toHaveBeenCalled()
     })
 
