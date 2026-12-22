@@ -5,7 +5,7 @@ import {
   AuthenticationError,
   RegistrySyncError,
 } from '@olivierzal/heatzy-api'
-import { getErrorMessage, logSettingsRoute } from '@olivierzal/homey-kit'
+import { logSettingsRoute } from '@olivierzal/homey-kit'
 import { getWebviewHashes } from '@olivierzal/homey-kit/node'
 
 import type { AuthenticationResult } from './types/api.mts'
@@ -13,12 +13,13 @@ import type { DeviceSettings, Settings } from './types/device-settings.mts'
 
 // The webview only receives an error MESSAGE across the app bridge, so
 // login failures are classified here, where `instanceof` still works: a
-// credential rejection reads differently from a transport failure.
+// credential rejection reads differently from a sign-in that got no
+// answer, which says nothing of the credentials.
 const toLoginFailure = (homey: Homey, error: unknown): Error =>
   new Error(
-    error instanceof AuthenticationError
-      ? homey.__('settings.authenticate.rejected')
-      : getErrorMessage(error),
+    homey.__(
+      `settings.authenticate.${error instanceof AuthenticationError ? 'rejected' : 'unanswered'}`,
+    ),
   )
 
 const api = {
