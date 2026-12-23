@@ -528,6 +528,41 @@ describe(HeatzyDriver, () => {
       ).resolves.toBe(false)
     })
 
+    // The wizard's form is not guarded as the settings page's is. Heatzy
+    // answers an empty field as a malformed form, a failure the app would
+    // word as no answer: it is refused here, as wrong credentials.
+    it.each([
+      { label: 'an empty password', password: '', username: 'user' },
+      { label: 'an empty username', password: 'pass', username: '' },
+      { label: 'a username of spaces', password: 'pass', username: '  ' },
+    ])(
+      'should refuse $label without asking Heatzy',
+      async ({ password, username }) => {
+        const { getHandler, session } = captureHandlers()
+        await driver.onPair(session)
+
+        await expect(getHandler('login')({ password, username })).resolves.toBe(
+          false,
+        )
+        expect(authenticateMock).not.toHaveBeenCalled()
+      },
+    )
+
+    // Mobile autocomplete appends a space after the email address.
+    it('should sign in with the username trimmed', async () => {
+      authenticateMock.mockResolvedValue()
+      const { getHandler, session } = captureHandlers()
+      await driver.onPair(session)
+
+      await expect(
+        getHandler('login')({ password: 'pass', username: ' user ' }),
+      ).resolves.toBe(true)
+      expect(authenticateMock).toHaveBeenCalledWith({
+        password: 'pass',
+        username: 'user',
+      })
+    })
+
     // Homey words `false` as wrong credentials: a sign-in nobody judged
     // throws what the wizard shows instead.
     it('should say in the wizard that Heatzy does not answer', async () => {

@@ -224,28 +224,43 @@ export default class HeatzyDriver extends Driver {
 
   #registerLoginHandler(session: PairSession): void {
     session.setHandler('login', async (data: LoginCredentials) => {
+      // The settings page's own guard, held here for the wizard: mobile
+      // autocomplete appends a space after the email address, and Heatzy
+      // answers an empty field as a malformed form, which is no refusal
+      // of the credentials and would read below as Heatzy not answering.
+      const credentials = { ...data, username: data.username.trim() }
+      if (credentials.username === '' || credentials.password === '') {
+        return false
+      }
       try {
-        await this.homey.app.api.authenticate(data)
+        await this.homey.app.api.authenticate(credentials)
         return true
       } catch (error) {
-        if (error instanceof AuthenticationError) {
-          return false
-        }
-        // The library enforces a registry sync AFTER the server
-        // accepted the sign-in and wraps that failure as its own TYPE:
-        // a `RegistrySyncError` means the account IS signed in, so
-        // pairing continues to the device list instead of failing the
-        // wizard. Anything else is a login failure — consulting the
-        // session here read "signed in" on a transport failure over a
-        // pre-existing live session.
-        if (error instanceof RegistrySyncError) {
-          return true
-        }
-        // Homey words `false` as wrong credentials, which nobody said here.
-        throw new Error(this.homey.__('settings.authenticate.unanswered'), {
-          cause: error,
-        })
+        return this.#toLoginVerdict(error)
       }
+    })
+  }
+
+  // What the wizard answers to a sign-in that failed: `false` for
+  // refused credentials, `true` for an accepted one, and anything else
+  // thrown in the user's language.
+  #toLoginVerdict(error: unknown): boolean {
+    if (error instanceof AuthenticationError) {
+      return false
+    }
+    // The library enforces a registry sync AFTER the server accepted
+    // the sign-in and wraps that failure as its own TYPE: a
+    // `RegistrySyncError` means the account IS signed in, so pairing
+    // continues to the device list instead of failing the wizard.
+    // Anything else is a login failure — consulting the session here
+    // read "signed in" on a transport failure over a pre-existing live
+    // session.
+    if (error instanceof RegistrySyncError) {
+      return true
+    }
+    // Homey words `false` as wrong credentials, which nobody said here.
+    throw new Error(this.homey.__('settings.authenticate.unanswered'), {
+      cause: error,
     })
   }
 }

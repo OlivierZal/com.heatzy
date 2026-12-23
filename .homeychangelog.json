@@ -142,5 +142,9 @@
   "23.7.0": {
     "en": "A momentary Heatzy server error no longer signs the app out or asks you to sign in again: the app retries by itself every minute until Heatzy answers. The sign-in request no longer carries the previous session, which Heatzy could refuse.",
     "fr": "Une erreur passagère des serveurs Heatzy ne déconnecte plus l'application et ne vous demande plus de vous reconnecter : l'application réessaie d'elle-même chaque minute jusqu'à ce que Heatzy réponde. La demande de connexion n'emporte plus l'ancienne session, que Heatzy pouvait refuser."
+  },
+  "23.8.0": {
+    "en": "When Heatzy cannot be reached or does not answer while you sign in, the app now says so in plain words instead of showing a technical error: your credentials were not refused, try again later. Adding a device no longer stumbles on a space typed after the email address. In diagnostic reports, the app's own lines identify a radiator by its Heatzy identifier, no longer by the name you gave it.",
+    "fr": "Quand Heatzy est injoignable ou ne répond pas au moment de la connexion, l'application le dit désormais clairement au lieu d'afficher une erreur technique : vos identifiants n'ont pas été refusés, réessayez plus tard. L'ajout d'un appareil ne bute plus sur un espace saisi après l'adresse e-mail. Dans les rapports de diagnostic, les lignes propres à l'application désignent un radiateur par son identifiant Heatzy, plus par le nom que vous lui avez donné."
   }
 }
