@@ -240,9 +240,10 @@ const pushDeviceSettings = async (
     return
   }
   updateDeviceSettings(state, body)
-  // The just-saved values are the new pristine baseline — snapshot so
-  // Apply greys back out until the form diverges again.
-  context.gate.markSaved()
+  // The form shows what was saved, whatever the updates read while the
+  // request was out: two of them can answer in the wrong order, and an
+  // older value left standing would read as a choice of the user's.
+  refreshCommonSettings(context)
   await alertMessage(homey, homey.__('settings.success'))
 }
 

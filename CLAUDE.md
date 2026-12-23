@@ -246,8 +246,10 @@ to judge success.
   Apply or Refresh ends it. The page has ONE definition of a pending
   choice, the request body (`buildSettingsBody`), judged once the read is
   back so a choice made meanwhile counts; one the devices have reached is
-  pending no more and follows them again. Until 2026-12-23 every update
-  rewrote the whole form, so a choice stood only until the next sync.
+  pending no more and follows them again. Once Apply succeeds the form
+  shows what was saved, whatever the updates read meanwhile: two reads
+  can answer in the wrong order. Until 2026-12-23 every update rewrote
+  the whole form, so a choice stood only until the next sync.
   com.melcloud's ATA widget holds the same rule for its own controls.
 - The injected sheet resets `fieldset.homey-form-checkbox-set` /
   `-radio-set` with `all: unset`, which leaves `display: inline` — and

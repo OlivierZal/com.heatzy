@@ -107,17 +107,20 @@ const deviceSettingsFixture = (): DeviceSettings => ({
 // callback, whichever slot it landed in.
 type ApiCallArgs = readonly [string, string, ...unknown[]]
 
+type ApiCallback = (error: Error | null, result: unknown) => void
+
+const findCallback = (callArgs: ApiCallArgs): ApiCallback | undefined =>
+  callArgs.findLast(
+    (argument): argument is ApiCallback => typeof argument === 'function',
+  )
+
 const createApiMock = (
   failures: Readonly<Record<string, Error>>,
   routes: Record<string, unknown>,
 ): ReturnType<typeof vi.fn> =>
   vi.fn<(...callArgs: ApiCallArgs) => void>((...callArgs) => {
-    type ApiCallback = (error: Error | null, result: unknown) => void
-
     const [method, path] = callArgs
-    const callback = callArgs.findLast(
-      (argument): argument is ApiCallback => typeof argument === 'function',
-    )
+    const callback = findCallback(callArgs)
     const key = `${method} ${path}`
     const failure = failures[key]
     if (failure === undefined) {
@@ -533,6 +536,32 @@ describe('settings page', () => {
       await settleDetached()
 
       expect(settingSelect('always_on').value).toBe('true')
+      expect(applyButton().disabled).toBe(true)
+    })
+
+    // Two reads can answer in the wrong order: the one that already saw
+    // the value applied, then the one from before it.
+    it('should show what was applied whatever the updates read meanwhile', async () => {
+      const { api, emit, routes } = await bootPage()
+      const heldCalls: ApiCallArgs[] = []
+      api.mockImplementationOnce((...callArgs: ApiCallArgs) => {
+        heldCalls.push(callArgs)
+      })
+      commit(settingSelect('always_on'), 'false')
+      applyButton().click()
+
+      routes['GET /settings/devices'] = { heatzy: { always_on: false } }
+      emit('deviceupdate')
+      await settleDetached()
+      routes['GET /settings/devices'] = { heatzy: { always_on: true } }
+      emit('deviceupdate')
+      await settleDetached()
+      for (const callArgs of heldCalls) {
+        findCallback(callArgs)?.(null, undefined)
+      }
+      await settleDetached()
+
+      expect(settingSelect('always_on').value).toBe('false')
       expect(applyButton().disabled).toBe(true)
     })
 
