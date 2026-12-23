@@ -83,11 +83,7 @@ caught real failures that the others miss:
   `.homeybuild`, so no pre-build step is required anywhere.
 
 Check real exit codes; never pipe a check's output through `tail`/`grep`
-to judge success. Remove any `.claude/worktrees/**` leftovers before
-running the coverage: its `**/*.mts` glob sweeps them, and their files,
-which no test here runs, fail the 100 % bar. The coverage alone: the
-lint leaves `.claude/` out by itself (configs 10.3.0), and the suite's
-own globs start at `tests/`.
+to judge success.
 
 ## Homey platform gotchas
 
