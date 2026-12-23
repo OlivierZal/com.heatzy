@@ -491,6 +491,51 @@ describe('settings page', () => {
       expect(settingSelect('on_mode').value).toBe('cft')
     })
 
+    it('should keep a choice not applied yet through a device update', async () => {
+      const { emit, routes } = await bootPage()
+
+      commit(settingSelect('always_on'), 'false')
+      routes['GET /settings/devices'] = {
+        glow: { always_on: true, on_mode: 'cft' },
+        heatzy: { always_on: true, on_mode: 'cft' },
+      }
+      emit('deviceupdate')
+      await settleDetached()
+
+      expect(settingSelect('always_on').value).toBe('false')
+      expect(settingSelect('on_mode').value).toBe('cft')
+      expect(applyButton().disabled).toBe(false)
+    })
+
+    it('should keep a choice made while a device update is being read', async () => {
+      const { emit } = await bootPage()
+
+      emit('deviceupdate')
+      commit(settingSelect('always_on'), 'false')
+      await settleDetached()
+
+      expect(settingSelect('always_on').value).toBe('false')
+      expect(applyButton().disabled).toBe(false)
+    })
+
+    it('should follow the devices again once they reach the choice', async () => {
+      const { emit, routes } = await bootPage()
+
+      commit(settingSelect('always_on'), 'false')
+      routes['GET /settings/devices'] = { heatzy: { always_on: false } }
+      emit('deviceupdate')
+      await settleDetached()
+
+      expect(applyButton().disabled).toBe(true)
+
+      routes['GET /settings/devices'] = { heatzy: { always_on: true } }
+      emit('deviceupdate')
+      await settleDetached()
+
+      expect(settingSelect('always_on').value).toBe('true')
+      expect(applyButton().disabled).toBe(true)
+    })
+
     // A device update comes from a paired device, so the hints' answer
     // is known: no probe, no breadcrumb per radiator per sync cycle.
     it('should leave the account hints alone on a device update', async () => {

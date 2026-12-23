@@ -167,15 +167,17 @@ const commonSettingElements = (elements: PageElements): HTMLSelectElement[] => [
   ...elements.settingsCommon.querySelectorAll('select'),
 ]
 
-const fetchDeviceSettings = async ({
-  homey,
-  state,
-}: PageContext): Promise<void> => {
-  state.deviceSettings = await homeyApiGet<DeviceSettings>(
-    homey,
-    '/settings/devices',
-  )
-  state.flatDeviceSettings = flattenDeviceSettings(state.deviceSettings)
+const fetchDeviceSettings = async (
+  homey: HomeySettings,
+): Promise<DeviceSettings> =>
+  homeyApiGet<DeviceSettings>(homey, '/settings/devices')
+
+const storeDeviceSettings = (
+  state: PageState,
+  deviceSettings: DeviceSettings,
+): void => {
+  state.deviceSettings = deviceSettings
+  state.flatDeviceSettings = flattenDeviceSettings(deviceSettings)
 }
 
 // A divergent baseline (`null`) is never equal to a chosen value, so the
@@ -203,13 +205,17 @@ const buildSettingsBody = ({
   return settings
 }
 
-const refreshCommonSettings = (context: PageContext): void => {
-  const { elements, gate, state } = context
+// Shows the stored settings, the choices in `pending` apart.
+const refreshCommonSettings = (
+  { elements, gate, state }: PageContext,
+  pending: Settings = {},
+): void => {
+  const shown = { ...state.flatDeviceSettings, ...pending }
   for (const element of commonSettingElements(elements)) {
-    refreshCommonSetting(element, state.flatDeviceSettings)
+    refreshCommonSetting(element, shown)
   }
   // Repopulating realigns the form with the stored settings — re-evaluate
-  // so Apply reflects the freshly pristine state.
+  // so Apply reflects what is left to send.
   gate.markSaved()
 }
 
@@ -472,9 +478,13 @@ const refreshAccountHints = async ({
   applyAccountHints(elements, { isAccountEmpty, isPairingPending })
 }
 
+// What Apply would send stays the user's until they press it. Judged once
+// the answer is in, so a choice made while it was read counts too.
 const refreshFromDeviceUpdate = async (context: PageContext): Promise<void> => {
-  await fetchDeviceSettings(context)
-  refreshCommonSettings(context)
+  const deviceSettings = await fetchDeviceSettings(context.homey)
+  const pending = buildSettingsBody(context)
+  storeDeviceSettings(context.state, deviceSettings)
+  refreshCommonSettings(context, pending)
 }
 
 const addEventListeners = (context: PageContext): void => {
@@ -492,7 +502,8 @@ const addEventListeners = (context: PageContext): void => {
     refreshCommonSettings(context)
   })
   // Device syncs refresh the grouped values live, like the manual
-  // refresh button but without the tap. Only a paired device emits one,
+  // refresh button but without the tap, and without its reset of the
+  // choices not applied yet. Only a paired device emits one,
   // so the account hints are not re-judged here (the answer would be
   // known, at a probe per radiator per sync cycle).
   homey.on('deviceupdate', () => {
@@ -547,7 +558,7 @@ const buildSections = async (context: PageContext): Promise<void> => {
       (element) => element !== null,
     ),
   )
-  await fetchDeviceSettings(context)
+  storeDeviceSettings(state, await fetchDeviceSettings(homey))
   generateCommonSettings(context, driverSettings)
   // Re-evaluate both gates once the sections are built; the credentials
   // pass also re-arms sign-in for prefilled fields.
