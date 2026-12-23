@@ -146,5 +146,9 @@
   "23.8.0": {
     "en": "When Heatzy cannot be reached or does not answer while you sign in, the app now says so in plain words instead of showing a technical error: your credentials were not refused, try again later. Adding a device no longer stumbles on a space typed after the email address. In diagnostic reports, the app's own lines identify a radiator by its Heatzy identifier, no longer by the name you gave it.",
     "fr": "Quand Heatzy est injoignable ou ne répond pas au moment de la connexion, l'application le dit désormais clairement au lieu d'afficher une erreur technique : vos identifiants n'ont pas été refusés, réessayez plus tard. L'ajout d'un appareil ne bute plus sur un espace saisi après l'adresse e-mail. Dans les rapports de diagnostic, les lignes propres à l'application désignent un radiateur par son identifiant Heatzy, plus par le nom que vous lui avez donné."
+  },
+  "23.8.1": {
+    "en": "In the app settings, a value you have just picked now stays in place until you apply it. It used to go back to the previous one as soon as your radiators updated, a few seconds later.",
+    "fr": "Dans les paramètres de l'application, une valeur que vous venez de choisir reste désormais en place jusqu'à ce que vous l'appliquiez. Elle revenait à la précédente dès que vos radiateurs se mettaient à jour, quelques secondes plus tard."
   }
 }
