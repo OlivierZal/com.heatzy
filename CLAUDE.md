@@ -240,6 +240,17 @@ to judge success.
   (a class list silently missed renamed buttons).
   The kit's own suite locks the behavior — a change to the gate is a kit
   release, adopted here by an exact-pin bump.
+- Each `deviceupdate` (one per radiator at every sync, so every few
+  seconds while the page is open) refreshes the grouped settings, apart
+  from what Apply would send: a choice not applied yet is the user's, and
+  Apply or Refresh ends it. The page has ONE definition of a pending
+  choice, the request body (`buildSettingsBody`), judged once the read is
+  back so a choice made meanwhile counts; one the devices have reached is
+  pending no more and follows them again. Once Apply succeeds the form
+  shows what was saved, whatever the updates read meanwhile: two reads
+  can answer in the wrong order. Until 2026-12-23 every update rewrote
+  the whole form, so a choice stood only until the next sync.
+  com.melcloud's ATA widget holds the same rule for its own controls.
 - The injected sheet resets `fieldset.homey-form-checkbox-set` /
   `-radio-set` with `all: unset`, which leaves `display: inline` — and
   WebKit renders inline fieldsets atomically, so SIBLING sets tile side
