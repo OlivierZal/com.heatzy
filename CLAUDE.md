@@ -141,7 +141,13 @@ coverage.
   (`drivers/heatzy/driver.mts`) continues to the device list, and
   ANYTHING else is a login failure. A failure that is no refusal says so
   in the user's language, `settings.authenticate.unanswered`, on the page
-  and in the wizard (`false` there reads as wrong credentials); until
+  and in the wizard (`false` there reads as wrong credentials). The
+  wizard's handler holds the page's own guard first: it trims the
+  username and answers `false` to an empty field without asking Heatzy,
+  which answers one as a malformed form (`400 / 9015 form_invalid`,
+  measured 2026-12-23 with fabricated input; a username that is no email
+  address, or one with a trailing space, is answered `9005`), a failure
+  the app would otherwise word as Heatzy not answering. Until
   2026-12-22 both showed the network stack's own line, in English, which
   now stands in the log alone, on the library's line
   (`Sign-in did not complete:`). Neither consults
@@ -240,15 +246,27 @@ coverage.
   `-radio-set` with `all: unset`, which leaves `display: inline` — and
   WebKit renders inline fieldsets atomically, so SIBLING sets tile side
   by side (a single set per section hides the bug for years). Restack
-  them with a higher-specificity block rule: the sheet's rules sit at
-  (0,1,1), and a tie falls to injection order. No selector names an id
-  (`css/selector-complexity`, configs 10.2.0), so a rule chains the
-  Homey class its element carries
-  (`button.homey-button-primary-full.danger`) or names the Homey
-  container above it (`.homey-form-fieldset .account-hint`), never one
-  class alone. Any markup change that multiplies `homey-form-*` elements
-  needs an on-device cold-open check: the injected sheet's resets make
-  untested combinations render arbitrarily.
+  them with a higher-specificity block rule. The sheet can be read off a
+  Homey (`homey api raw --path /manager/webserver/assets/css/homey.css`,
+  then the six partials it imports; read 2026-12-23): `homey.js` APPENDS
+  it to the head once the page has loaded, after the page's own sheet,
+  so a tie goes to Homey and a rule holds only by weighing more. Its
+  form controls sit at (0,1,1) (`select.homey-form-select`,
+  `fieldset.homey-form-fieldset`, each opening on `all: unset`), its
+  button colours at (0,2,0)
+  (`[class*='homey-button'][class*='-primary']` sets
+  `--homey-button-background`), and its heaviest rules at (0,2,1):
+  `fieldset.homey-form-fieldset > :first-child` and `> :last-child` zero
+  the outer margin, and a select's `:hover`, `:active` and `:focus` set
+  its `box-shadow`. No selector names an id (`css/selector-complexity`,
+  configs 10.2.0), so a rule chains the Homey class its element carries
+  (`button.homey-button-primary-full.danger`, (0,2,1)) or names the
+  Homey container above it (`.homey-form-fieldset .account-hint`,
+  (0,2,0)), never one class alone — and a rule of that weight that sets
+  a block margin must not sit on the first or the last child of a
+  `fieldset.homey-form-fieldset`. Any markup change that multiplies
+  `homey-form-*` elements needs an on-device cold-open check: the
+  injected sheet's resets make untested combinations render arbitrarily.
 - Settings webview lifecycle: the bundle is a CLASSIC IIFE (esbuild
   `format: 'iife'` with a `globalName`), loaded via
   `<script defer src="index.js">` — NOT an ES module. A STATIC
