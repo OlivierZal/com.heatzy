@@ -6,7 +6,7 @@ and in French.
 
 ESM only. The code runs in two places: on the user's Homey, Node 22, and
 in the web pages of the phone app. `.nvmrc` names a newer Node, the one
-the tooling needs.
+to develop on.
 
 Everything that speaks to Heatzy is in `@olivierzal/heatzy-api`, a
 repository of its own. A defect of the API is fixed there, never worked
