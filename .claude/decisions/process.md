@@ -6,8 +6,8 @@ and behind the `release` skill.
 ## The app and its two Node floors
 
 Homey app for Heatzy (pilot-wire electric-heating cloud). ESM only.
-`engines` (`^22.23.0 || ^24.18.0 || >=26.4.0`, `.nvmrc` on its lower
-bound) is the TOOLCHAIN floor — what the dependency tree needs to
+`engines` (`^22.23.0 || ^24.18.0 || >=26.4.0`)
+is the TOOLCHAIN floor — what the dependency tree needs to
 install and run, derived the way configs derives its own (the binding
 entry is `eslint-plugin-es-x`, a dependency of `@olivierzal/configs`,
 at `^22.23.0 || ^24.18.0 || >=26.4.0`, intersected with
@@ -19,14 +19,6 @@ floor (22.20). The API layer lives in
 [`@olivierzal/heatzy-api`](https://github.com/OlivierZal/heatzy-api)
 (GitHub Packages, sibling repo with its own CLAUDE.md) — API bugs are
 fixed there, not worked around here.
-
-`.nvmrc` stopped naming a floor on 2026-12-31: it is the Node to develop
-on, 26, decided in configs, whose record on dependencies has the reasons
-and the measures. The app emits the same `.homeybuild` to the byte on
-22.24.0 and on 26.15.1, and the CI keeps its 22 and 22.20 legs, whose
-suites are now alone in testing it on the Homey's Node. Athom's CLI gains
-by it: it asks for Node 24 or newer, and `npx homey` settled for 4.4.0 under
-Node 22 where Node 26 takes 4.10.0.
 
 ## Repo process
 
