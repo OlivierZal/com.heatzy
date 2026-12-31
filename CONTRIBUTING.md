@@ -5,11 +5,9 @@ workflow expected before opening a pull request.
 
 ## Prerequisites
 
-- Node.js matching `engines.node` in [`package.json`](package.json) —
-  currently `^22.23.0 || ^24.18.0 || >=26.4.0`, the **development**
-  floor derived from the installed tree (its binding entry is
-  `eslint-plugin-es-x`, a dependency of `@olivierzal/configs`), not the
-  floor the device runs
+- Node.js 26, which [`.nvmrc`](.nvmrc) names (`nvm use` / `fnm use` pick
+  it up). It is the Node to **develop** on, not the one the device runs:
+  the CI's 22 and 22.20 legs test on that one
 - npm 10+
 - A GitHub personal access token with the `read:packages` scope, exported
   as `NODE_AUTH_TOKEN` — [`.npmrc`](.npmrc) reads that variable to fetch
@@ -55,7 +53,8 @@ never "fix" the missing newline.
 
 ## Two runtimes, two floors
 
-Node-side code follows `engines.node` and may use modern APIs freely.
+Node-side code runs on the Homey's Node 22, 22.20 on the oldest models:
+it may use what that one has, and nothing newer.
 
 Webview code — [`settings/`](settings) — runs on **phone browser
 engines**, not on the Homey. Its ceiling is **es2023**, derived from the
@@ -74,8 +73,10 @@ rejection is settled against MDN's compat data — a feature Safari 16.4
 has enters the allowlist upstream, anything later is rewritten — never
 with a disable.
 
-The floor the device runs is a third, distinct declaration:
-`compatibility` in [`.homeycompose/app.json`](.homeycompose/app.json).
+What holds the Homey to Node 22 is `compatibility` in
+[`.homeycompose/app.json`](.homeycompose/app.json). `engines.node` in
+[`package.json`](package.json) is about the tooling alone: the Nodes it
+installs on.
 
 ## On-device testing
 
